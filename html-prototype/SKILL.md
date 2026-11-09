@@ -36,7 +36,7 @@ Lay the screen out inside the template's 1440px column. Do not add `@media` or `
 
 ## Output
 
-Write one `.html` file per screen. No build step, no framework, no Tailwind, no Bootstrap, no icon font, no remote CSS, font, image, or script. The file must open from `file://`.
+Write one `.html` file per screen. No build step, no framework, no Tailwind, no Bootstrap, no icon font, and no remote CSS, font, or script. The file must open from `file://`. An image slot is the one remote exception. The Images section says how to write it.
 
 Name it after the screen (`order-list.html`) in the directory the user is working in, unless they gave a path. UI copy uses the language of the user's request. Use realistic content from the brief. If the brief is thin, pick one concrete product and say what you assumed. Do not use lorem ipsum.
 
@@ -70,6 +70,20 @@ Status color is for the status icon only. Do not paint cards, headers, charts, o
 
 A primary action is a black `--btn`. A destructive confirmation, and only that confirmation, may use a `--btn` filled with `--danger`. Every other action is an icon button.
 
+## Images
+
+Product photos, covers, thumbnails, banners, gallery items, and file previews are image content. A reviewer needs to see that the slot is an image and how big it is. Generating, downloading, or embedding a picture spends the pass on assets. Use placehold.co instead, with the pixel size of that slot:
+
+```html
+<img src="https://placehold.co/320x180" alt="Cover" width="320" height="180">
+```
+
+`https://placehold.co/600x400` is the service's homepage example of the URL shape. It is not the size to reuse. A table thumbnail might be `40x40`, a card cover `320x180`, a preview pane `640x360`. Square slots can omit the height (`https://placehold.co/40` is 40×40). Each side must be from 10 to 4000, which is the range the service actually serves.
+
+Keep the URL as `https://placehold.co/{width}x{height}`. Do not add a color, a font, a file extension, a query string, or `@2x`. The default image is an SVG whose caption is the size, which is what the review needs. Set the `<img>` `width` and `height` to those same pixels so the slot is correct before the image arrives and the checker can confirm the URL matches the slot. Do not use another image host.
+
+Icons, status marks, and the account glyph stay inline SVG. A person in the toolbar is the user icon or initials in a gray circle. Use placehold.co for an account photo only when the screen is reviewing that photo. Empty states stay one icon and a sentence.
+
 ## Icons before text
 
 Standard actions are a Lucide icon with no visible word. Put the name in `aria-label` and `title` so a reviewer can hover or use a screen reader to read it. Use these Lucide names: `search`, `plus`, `x`, `pencil`, `trash`, `funnel`, `ellipsis`, `chevron-left`, `download`, `upload`, `eye`, `copy`, `refresh-cw`, `settings`, `user`, `bell`.
@@ -92,16 +106,16 @@ The prototype shows the screen. It does not demonstrate polish.
 - No transitions, animations, transforms, skeletons, or hover motion. The template already sets `animation` and `transition` to `none`. Leave that rule in place. Hover may change a background to `--wash` instantly.
 - No dropdowns, toasts, drawers, carousels, or tooltips beyond the native `title` attribute, unless the user asked to review that component. If they did, show it open and static, or as a second file.
 - No chart library. If a chart is required, draw one gray SVG series. Use a status color only to mark the point the screen is about.
-- No emoji, stock photos, or generated illustrations. An avatar is the user icon or initials in a gray circle.
+- No emoji, stock photos, or generated illustrations. Image content is a placehold.co `<img>` at the slot's size. An avatar in the chrome is the user icon or initials in a gray circle.
 
 ## Check
 
 The deliverable is a static file. Opening it in a browser, driving a browser, or screenshotting it does not catch more than reading the file, and it is the slow part. Skip Browser Use, the IDE browser, computer use, Playwright, Puppeteer, Chrome DevTools, Lighthouse, device emulation, and page screenshots. A general habit of verifying web apps in a browser does not apply here. This is not an application.
 
-Glance through the file once: copy matches the brief and the user's language, standard actions are Lucide icons with `aria-label` and `title`, and status color is only on status icons (or a destructive confirm button). Then run the checker that ships with this skill, from this skill's directory or by absolute path:
+Glance through the file once: copy matches the brief and the user's language, standard actions are Lucide icons with `aria-label` and `title`, status color is only on status icons (or a destructive confirm button), and each image is a placehold.co URL at that slot's size. Then run the checker that ships with this skill, from this skill's directory or by absolute path:
 
 ```bash
 python3 scripts/check_page.py path/to/screen.html
 ```
 
-It confirms the file is still the desktop template: no remote assets, no `@media` or `@container`, and the 1440px column, vertical-centering grid, and disabled animation are still there. If it fails, fix the file and run it once more. Then stop. That glance plus the script is the whole test.
+It confirms the file is still the desktop template: no remote assets except a placehold.co `<img>` whose `width` and `height` match the URL, no `@media` or `@container`, and the 1440px column, vertical-centering grid, and disabled animation are still there. If it fails, fix the file and run it once more. Then stop. That glance plus the script is the whole test.
