@@ -1,158 +1,53 @@
 # AGENTS.md
 
-This repository is a catalog of reusable agent skills. Coding agents work here to create, revise, evaluate, and catalog `SKILL.md` packages — not to build an application.
+A catalog of reusable agent skills. Each skill is a root-level folder with a `SKILL.md` that tells coding agents how to do one job well. There is no application runtime here — work means creating, revising, validating, and cataloging skill packages.
 
-`README.md` is the human-facing skill index. This file is the source of truth for agents. Do not recreate project conventions in `.cursor/rules/`.
+`README.md` is the human-facing skill index; keep it in sync with the repository.
 
-## Language And Communication
+## Setup commands
 
-- Use **English** for all project-facing artifacts: source, identifiers, comments, commit messages, docs, tests, config, and skill files.
-- Use **Chinese** when communicating directly with the developer in chat: explanations, progress updates, questions, and final responses.
-- Preserve existing language when editing quoted text or third-party content.
-- If the developer explicitly asks for another language, follow that request for that response.
+There is no install, build, or dev-server step. Clone the repo and edit skill directories.
 
-## Required Authoring Skills
+- Validate a skill: `python3 ~/.claude/skills/skill-creator/scripts/quick_validate.py <skill-directory>`
+- Package a skill (run from the `skill-creator` directory): `python3 -m scripts.package_skill <skill-directory>`
+- Find an existing skill before adding one: `npx skills find <query>`
+- Install dependencies a bundled script needs (for example `pip install yfinance` for `yahoo-finance`)
 
-Do not invent a skill-authoring process from general knowledge. Before creating, editing, evaluating, packaging, or optimizing a skill, **read and follow** the relevant skill:
-
-| Task | Skill to invoke first |
-|------|------------------------|
-| Create a new skill, iterate on an existing one, write evals, run benchmarks, or optimize a description | `skill-creator` |
-| Cursor-specific `SKILL.md` format, storage locations, or authoring checklist | `create-skill` |
-| Search whether a skill already exists before adding a duplicate | `find-skills` |
-| Test-driven skill authoring (baseline without skill, then with skill) | `writing-skills` |
-| Create or update this file | `create-agentsmd` |
-
-`skills-lock.json` records the authoring toolchain this repo expects (`skill-creator`, plus related Smithery/ClawHub tools). Prefer those locked skills over ad-hoc alternatives.
-
-If a listed skill is missing from the current runtime, install it (for example `npx skills add <package>`) or tell the developer which skill could not be loaded. Do not skip the workflow.
-
-## Skill Placement (Required)
-
-A finished skill **must** live at this repository's **root**, as a sibling of `README.md` and `AGENTS.md` — the same layout as the skills already in the catalog (`arxiv/`, `bootstrap-5/`, `dankoe-style-writing/`, `dsh-plugin/`, `oclif/`, `reddit-marketing/`).
+## Project layout
 
 ```
 agent-skills/
-├── AGENTS.md
-├── README.md
-├── arxiv/SKILL.md
-├── bootstrap-5/SKILL.md
-├── dankoe-style-writing/SKILL.md
-├── dsh-plugin/SKILL.md
-├── html-prototype/SKILL.md
-├── oclif/SKILL.md
-├── reddit-marketing/SKILL.md
-└── <new-skill-name>/SKILL.md    # add new skills here, at the root
+├── AGENTS.md              # this file
+├── README.md              # skills table, install commands, layout tree
+├── skills-lock.json       # pinned authoring toolchain (skill-creator, clawhub, smithery-ai-cli)
+├── arxiv/                 # arXiv paper lookup: SKILL.md, scripts/query.py, references/
+├── plasmo/                # Plasmo browser extensions: SKILL.md, references/
+└── yahoo-finance/         # Yahoo Finance via yfinance: SKILL.md, scripts/yahoo_finance.py, references/
 ```
 
-Hard rules:
+A skill directory is named in kebab-case and contains at least `SKILL.md`. Optional extras: `references/` for long docs loaded on demand, and `scripts/` for deterministic helpers.
 
-- Path is always `/<skill-name>/SKILL.md` at the repo root. Directory name equals the `name` frontmatter field (kebab-case).
-- Do **not** nest published skills under `skills/`, `packages/`, `.cursor/skills/`, `~/.cursor/skills/`, or any other subdirectory.
-- Do **not** put this repo's skills in `~/.cursor/skills-cursor/` (Cursor internals).
-- Authoring tools such as `skill-creator` stay in the agent's runtime install path. They are not catalog entries and must not be copied into this repo as if they were.
-- A skill is not done until it exists at the root **and** `README.md` lists it with its `npx skills add alen-hh/agent-skills@<skill-name>` install command.
+## Authoring rules
 
-## Repository Layout
+- Invoke `skill-creator` before creating or editing a skill, and `find-skills` before adding a new one.
+- Place every new skill at the **repository root** (`/<skill-name>/SKILL.md`). Never nest under `skills/`, `.cursor/skills/`, or other subdirectories.
+- `name` is kebab-case, ≤64 characters, and equals the directory name.
+- `description` is third person, states what the skill does and when to trigger it, no `<`/`>`, ≤1024 characters.
+- Allowed frontmatter keys: `name`, `description`, `license`, `allowed-tools`, `metadata`, `compatibility`.
+- Keep `SKILL.md` instruction-shaped and under ~500 lines; move long material into `references/` one level deep.
+- Write repo artifacts in English; reply to the developer in Chinese in chat.
 
-Each published skill is a **root-level directory** named after the skill. There is no `src/`, `package.json`, or app runtime.
+## Testing instructions
 
-```
-<skill-name>/                 # must be at the repository root
-├── SKILL.md                  # required
-├── references/               # optional, loaded only when SKILL.md points to it
-├── examples.md               # optional
-└── scripts/                  # optional deterministic helpers
-```
+- No repo-wide test runner. Run `quick_validate.py <skill-directory>` on any touched skill; it must pass.
+- Do not commit `evals/`, eval workspaces, `.skill` archives, `.DS_Store`, or `__pycache__/`.
 
-Current catalog (keep `README.md` in sync when this set changes):
+## PR & commit conventions
 
-- `arxiv` — arXiv paper lookup
-- `bootstrap-5` — Bootstrap 5 UI
-- `dankoe-style-writing` — writing style
-- `dsh-plugin` — DeepSeek Harness plugin development
-- `html-prototype` — minimal HTML product prototypes
-- `oclif` — oclif CLI framework
-- `reddit-marketing` — Reddit marketing
+- Branch from `main`; do not push to it directly.
+- Conventional commits: `feat: add <skill-name> skill`, `fix: …`, `docs: …`, `chore: …`.
+- After adding or removing a skill, update `README.md`: the skills table, the install command list, and the layout tree. Each entry uses `npx skills add alen-hh/agent-skills@<skill-name>`.
 
-## Setup Commands
+## Security
 
-This repo has no install, build, or dev-server step. Clone it and edit skill directories.
-
-Useful authoring commands (run against `skill-creator`'s scripts directory in the runtime that provides it, typically `~/.claude/skills/skill-creator`):
-
-```bash
-# Validate frontmatter and SKILL.md constraints
-python3 ~/.claude/skills/skill-creator/scripts/quick_validate.py <skill-directory>
-
-# Package a skill into a .skill zip (excludes evals/ and junk files)
-python3 -m scripts.package_skill <skill-directory>
-# (run from the skill-creator directory so `scripts` is importable)
-```
-
-Discover existing public skills before creating a new one:
-
-```bash
-npx skills find <query>
-```
-
-## Development Workflow
-
-1. **Confirm intent.** Creating, editing, evaluating, or packaging? If the user is exploring whether a skill already exists, use `find-skills` first.
-2. **Invoke `skill-creator`.** Read its `SKILL.md` and follow its loop: capture intent → draft `SKILL.md` → evals → review → iterate → optional description optimization → package.
-3. **Place the skill at the repo root.** Write it to `<kebab-case-name>/SKILL.md` next to the existing skill folders. Directory name must equal the `name` frontmatter field. Never nest it.
-4. **Progressive disclosure.** Keep `SKILL.md` under ~500 lines. Put long reference material in `references/` (or sibling files like `examples.md`) and link them from `SKILL.md`. Agents should read only the file needed for the current task.
-5. **Update the catalog.** After adding or removing a skill, update `README.md`: the skills table, the install command list, and the layout tree. Every skill needs `npx skills add alen-hh/agent-skills@<skill-name>`.
-6. **Do not commit secrets.** Skills must not include malware, exploit code, credentials, or content that would surprise a user given the description.
-
-### New skill checklist
-
-- [ ] `skill-creator` (and `create-skill` if Cursor format details matter) was actually read and followed
-- [ ] Skill directory is at the **repository root** (same level as `bootstrap-5/`, not nested)
-- [ ] `name` is kebab-case, ≤64 characters, matches the directory name
-- [ ] `description` states **what** the skill does **and when** to trigger it (third person, no `<`/`>`, ≤1024 characters)
-- [ ] Frontmatter keys are only from: `name`, `description`, `license`, `allowed-tools`, `metadata`, `compatibility`
-- [ ] `SKILL.md` body is instruction-shaped (imperative), not an essay
-- [ ] Heavy docs live in `references/` and are linked with "read this when…" guidance
-- [ ] `README.md` lists the skill, including `npx skills add alen-hh/agent-skills@<skill-name>`
-- [ ] `python3 …/quick_validate.py <skill-directory>` passes
-
-## Testing Instructions
-
-There is no repo-wide test runner. Validate frontmatter with `quick_validate.py`. Do **not** commit `evals/` into published skill directories in this catalog.
-
-If you run `skill-creator` evals locally, keep them out of git: put workspaces beside the skill as `<skill-name>-workspace/`, and do not add `evals/evals.json` or `evals/trigger-eval.json` to the skill folder unless the developer asks.
-
-Validate a skill directory:
-
-```bash
-python3 ~/.claude/skills/skill-creator/scripts/quick_validate.py bootstrap-5
-```
-
-Replace `bootstrap-5` with the skill you edited. Fix reported frontmatter issues before considering the work done.
-
-## Code Style
-
-- Skill identifiers: `kebab-case`, directory name === `name`.
-- Descriptions: third person; include trigger terms; say both what and when.
-- Instructions: imperative ("Read X", "Use Y"). Prefer explaining *why* over stacked ALWAYS/NEVER rules.
-- One concern per skill. Split unrelated domains into separate skills.
-- Reference files stay one level deep from `SKILL.md`. For files over ~300 lines, include a table of contents.
-- Default to bundled `scripts/` for repetitive mechanical work instead of making every future agent re-derive it.
-- Do not use Windows-style paths in skill docs.
-- Do not put time-sensitive "before date X" instructions in the main body; park legacy notes under an "Old patterns" section if needed.
-
-## Pull Request Guidelines
-
-- Title format: `feat: add <skill-name> skill` / `fix: …` / `docs: …` / `chore: …`
-- Commit in English, conventional-commit style (this repo's history uses `feat`, `fix`, `docs`, `chore`).
-- Before considering a skill change complete:
-  - `quick_validate.py` on the touched skill directory
-  - `README.md` catalog is accurate
-- Do not commit `.DS_Store`, `evals/`, eval workspaces, or packaged `.skill` binaries unless requested.
-
-## Additional Notes
-
-- Official skill format background: [agents.md](https://agents.md/) for this file; Anthropic / Cursor skill-authoring guidance lives inside `skill-creator` and `create-skill` — read those rather than paraphrasing from memory.
-- If instructions conflict: the closest `AGENTS.md` wins; explicit user chat prompts override everything.
-- This file is living documentation. Update it when the catalog layout or authoring toolchain changes.
+- Never commit secrets, credentials, or exploit code in skill files.
